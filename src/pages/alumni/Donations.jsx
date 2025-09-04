@@ -6,46 +6,115 @@ const Donations = () => {
   const [donationAmount, setDonationAmount] = useState("");
 
   return (
-    <div className="container py-5 col-12 col-sm-10 col-md-8 col-lg-6 mx-auto">
-      <h2 className="text-center mb-4">Donations</h2>
-      <div className="mb-4">
-        <h1 className="fw-bold text-dark">Make a Gift</h1>
-        <p className="text-secondary mb-3">
-          Your gift to the Alumni Fund supports current students and strengthens
-          our community. Every contribution, no matter the size, makes a
-          difference.
-        </p>
-      </div>
-
-      {/* Donation Amount Input */}
-      <div className="mb-3">
-        <label className="form-label fw-medium text-dark">
-          Donation Amount
-        </label>
-        <input
-          type="text"
-          className="form-control"
-          placeholder="$0.00"
-          value={donationAmount}
-          onChange={(e) => setDonationAmount(e.target.value)}
-        />
-      </div>
-
-      {/* Donate Button */}
-      <div className="d-flex mb-2">
-        <button className="btn btn-primary flex-grow-1 fw-bold">
-          Donate Now
-        </button>
-      </div>
-
-      {/* Transaction Info */}
-      <p
-        className="text-secondary text-center"
-        style={{ fontSize: "0.9rem" }}
+    <div
+      style={{
+        minHeight: "100vh",
+        background: "#f0f4f8",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "4rem 1rem",
+      }}
+    >
+      <div
+        className="p-5 rounded shadow-lg"
+        style={{
+          background: "#ffffff",
+          maxWidth: "500px",
+          width: "100%",
+          position: "relative",
+          overflow: "hidden",
+        }}
       >
-        Your transaction will be processed securely. You will receive a receipt
-        with a transaction hash upon successful submission.
-      </p>
+        {/* Decorative Gradient Circle */}
+        <div
+          style={{
+            position: "absolute",
+            top: "-60px",
+            right: "-60px",
+            width: "150px",
+            height: "150px",
+            borderRadius: "50%",
+            background: "linear-gradient(135deg, #6c63ff, #00c6ff)",
+            opacity: 0.2,
+            zIndex: 0,
+          }}
+        ></div>
+
+        {/* Header */}
+        <div className="text-center mb-4" style={{ position: "relative", zIndex: 1 }}>
+          <h2
+            style={{
+              fontSize: "2.5rem",
+              fontWeight: "700",
+              color: "#1a202c",
+              letterSpacing: "1px",
+            }}
+          >
+            Make a Donation
+          </h2>
+          <p className="text-secondary" style={{ fontSize: "1rem", maxWidth: "90%", margin: "0 auto" }}>
+            Support our Alumni Fund to empower students and strengthen our community. Every contribution counts.
+          </p>
+        </div>
+
+        {/* Donation Form */}
+        <div style={{ position: "relative", zIndex: 1 }}>
+          <div className="mb-4">
+            <label className="form-label fw-semibold text-dark">Donation Amount</label>
+            <input
+              type="text"
+              className="form-control shadow-sm"
+              placeholder="$0.00"
+              value={donationAmount}
+              onChange={(e) => setDonationAmount(e.target.value)}
+              style={{
+                borderRadius: "12px",
+                padding: "0.75rem 1rem",
+                border: "1px solid #cbd5e0",
+                fontSize: "1rem",
+              }}
+            />
+          </div>
+
+          {/* Donate Button */}
+          <div className="d-grid">
+            <button
+              className="btn fw-bold"
+              style={{
+                padding: "0.75rem",
+                fontSize: "1rem",
+                borderRadius: "25px",
+                background: "linear-gradient(135deg, #6c63ff, #00c6ff)",
+                color: "#fff",
+                border: "none",
+              }}
+            >
+              Donate Now
+            </button>
+          </div>
+
+          {/* Transaction Info */}
+          <p className="text-secondary text-center mt-3" style={{ fontSize: "0.85rem" }}>
+            Your transaction is secure. A receipt with a transaction hash will be sent upon successful submission.
+          </p>
+        </div>
+
+        {/* Decorative Bottom Circle */}
+        <div
+          style={{
+            position: "absolute",
+            bottom: "-50px",
+            left: "-50px",
+            width: "120px",
+            height: "120px",
+            borderRadius: "50%",
+            background: "linear-gradient(135deg, #ff7a7a, #ffb347)",
+            opacity: 0.15,
+            zIndex: 0,
+          }}
+        ></div>
+      </div>
     </div>
   );
 };

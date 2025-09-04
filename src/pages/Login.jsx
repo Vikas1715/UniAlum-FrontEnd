@@ -3,11 +3,11 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 // import axios from "axios";
+import bgImage from "../assets/Bg-Image.jpg";
 
 const Login = () => {
   const navigate = useNavigate();
 
-  // react-hook-form setup
   const {
     register,
     handleSubmit,
@@ -22,14 +22,6 @@ const Login = () => {
 
   const onSubmit = async (data) => {
     try {
-      // Uncomment when backend is ready:
-      // const res = await axios.post("http://127.0.0.1:7023/user/login", {
-      //   email: data.email,
-      //   password: data.password,
-      // });
-
-      // console.log(res.data);
-
       if (data.role === "admin") {
         navigate("/admin/Students");
       } else if (data.role === "student") {
@@ -44,9 +36,41 @@ const Login = () => {
   };
 
   return (
-    <div className="d-flex justify-content-center align-items-center vh-100 bg-light">
-      <div className="card shadow-lg p-4" style={{ width: "400px", borderRadius: "12px" }}>
-        <h3 className="text-center fw-bold mb-4 text-primary">CampusConnect Login</h3>
+    <div
+      className="d-flex justify-content-center align-items-center vh-100"
+      style={{
+        backgroundImage: `url(${bgImage})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        position: "relative",
+      }}
+    >
+      {/* Blur Overlay */}
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backdropFilter: "blur(8px) brightness(0.6)", // ✅ blur + darken
+          zIndex: 1,
+        }}
+      />
+
+      {/* Login Card */}
+      <div
+        className="card shadow-lg p-4"
+        style={{
+          width: "400px",
+          borderRadius: "12px",
+          background: "rgba(255, 255, 255, 0.9)", // ✅ semi-transparent white
+          zIndex: 2,
+        }}
+      >
+        <h3 className="text-center fw-bold mb-4 text-primary">
+          UniAlum Login
+        </h3>
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           {/* Email */}
@@ -89,7 +113,7 @@ const Login = () => {
             )}
           </div>
 
-          {/* Role Select */}
+          {/* Role */}
           <div className="mb-3">
             <label className="form-label fw-semibold">Login as</label>
             <select
