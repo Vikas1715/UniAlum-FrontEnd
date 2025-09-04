@@ -7,7 +7,7 @@ const alumniData = [
     role: "Software Engineer at Tech Innovators Inc.",
     description: "Specializes in AI and Machine Learning",
     image:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuA__EdJkFkjqePFmczQnADyWqypc67coOrqBmuJRyHyZhR0YwpFMu_a1NM0yVPOrV7IKgS0o7BiLdYXrCXRDxDpdu7IThMpzykGg_2zgVRDFaqphSehJgqRCosGMAN79skefTKFl6OjW2yeR07lUmr8tO0mkrsWa30OCfBZkQ1EGo6x0zluzjgcnc0AJDMDaGB1XBaKKHxAINqLSqdav7abCx8sjlJlfcfA8_62QRmQlj2AiBu4arQ6eYSP1znjYkIJN9jpAUNOSqqH",
+      "https://thelightcommittee.com/wp-content/uploads/clean-light-gray-professional-headshot-of-a-woman-business-suit-Burbank-CA.jpg",
   },
   {
     name: "Owen Turner",
