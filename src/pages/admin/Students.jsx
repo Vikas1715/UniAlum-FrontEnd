@@ -17,30 +17,31 @@ const Students = () => {
   ];
 
   return (
-    <div className="container py-4">
-      {/* Header Row */}
+    <div className="container-fluid py-4">
+      {/* Page Title + Add Button */}
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="fw-bold">Students</h2>
-        <Button variant="outline-primary" className="rounded-pill">
-          Add Student
+        <h2 className="fw-bold text-dark">Students</h2>
+        <Button variant="outline-primary" className="rounded-pill px-4">
+          + Add Student
         </Button>
       </div>
 
       {/* Search Bar */}
-      <InputGroup className="mb-3">
-        <InputGroup.Text id="search-icon">
-          <i className="bi bi-search"></i>
+      <InputGroup className="mb-4 shadow-sm rounded">
+        <InputGroup.Text id="search-icon" className="bg-light border-0">
+          <i className="bi bi-search text-secondary"></i>
         </InputGroup.Text>
         <Form.Control
           placeholder="Search students"
           aria-label="Search students"
           aria-describedby="search-icon"
+          className="border-0 bg-light"
         />
       </InputGroup>
 
-      {/* Table */}
-      <div className="table-responsive shadow-sm rounded">
-        <Table hover borderless className="align-middle">
+      {/* Students Table */}
+      <div className="table-responsive">
+        <Table hover className="align-middle border">
           <thead className="table-light">
             <tr>
               <th>Name</th>
@@ -55,7 +56,7 @@ const Students = () => {
                 <td>{s.name}</td>
                 <td className="text-secondary">{s.branch}</td>
                 <td className="text-secondary">{s.interests}</td>
-                <td className="text-primary fw-bold">Update | Deactivate</td>
+                <td className="fw-bold text-primary">Update | Deactivate</td>
               </tr>
             ))}
           </tbody>

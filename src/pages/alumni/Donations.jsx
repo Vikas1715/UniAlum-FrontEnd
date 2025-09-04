@@ -6,8 +6,8 @@ const Donations = () => {
   const [donationAmount, setDonationAmount] = useState("");
 
   return (
-    <div className="container py-5" style={{ maxWidth: "512px" }}>
-      {/* Page Title */}
+    <div className="container py-5 col-12 col-sm-10 col-md-8 col-lg-6 mx-auto">
+      <h2 className="text-center mb-4">Donations</h2>
       <div className="mb-4">
         <h1 className="fw-bold text-dark">Make a Gift</h1>
         <p className="text-secondary mb-3">

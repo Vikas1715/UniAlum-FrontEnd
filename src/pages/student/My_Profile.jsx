@@ -27,22 +27,22 @@ const profileData = {
 
 const My_Profile = () => {
   return (
-    <div className="container py-4" style={{ maxWidth: "960px" }}>
-      {/* Avatar & Name */}
-      <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4 p-4">
-        <div className="d-flex align-items-center gap-4">
-          <img
-            src={profileData.avatar}
-            alt={profileData.personal.name}
-            className="rounded-circle"
-            style={{ width: "128px", height: "128px", objectFit: "cover" }}
-          />
-          <div>
-            <h2 className="fw-bold">{profileData.personal.name}</h2>
-            <p className="text-muted mb-0">
-              Student at {profileData.personal.university}
-            </p>
-          </div>
+    <div className="container py-5 col-12 col-md-10 mx-auto">
+      <h2 className="text-center mb-4">My Profile</h2>
+
+      {/* Profile Header */}
+      <div className="d-flex flex-column flex-md-row align-items-center align-items-md-start gap-4 p-4 bg-white shadow-sm rounded">
+        <img
+          src={profileData.avatar}
+          alt={profileData.personal.name}
+          className="rounded-circle"
+          style={{ width: "128px", height: "128px", objectFit: "cover" }}
+        />
+        <div className="text-center text-md-start">
+          <h2 className="fw-bold">{profileData.personal.name}</h2>
+          <p className="text-muted mb-0">
+            Student at {profileData.personal.university}
+          </p>
         </div>
       </div>
 
@@ -53,10 +53,10 @@ const My_Profile = () => {
           {Object.entries(profileData.personal).map(([key, value], index) => (
             <div
               key={index}
-              className="col-md-6 d-flex justify-content-between border-top py-2"
+              className="col-12 col-md-6 d-flex flex-column flex-sm-row justify-content-between border-top py-2"
             >
               <span className="text-muted text-capitalize">{key}</span>
-              <span>{value}</span>
+              <span className="fw-medium text-break">{value}</span>
             </div>
           ))}
         </div>
@@ -69,12 +69,12 @@ const My_Profile = () => {
           {Object.entries(profileData.academic).map(([key, value], index) => (
             <div
               key={index}
-              className="col-md-6 d-flex justify-content-between border-top py-2"
+              className="col-12 col-md-6 d-flex flex-column flex-sm-row justify-content-between border-top py-2"
             >
               <span className="text-muted text-capitalize">
                 {key.replace(/([A-Z])/g, " $1")}
               </span>
-              <span>{value}</span>
+              <span className="fw-medium text-break">{value}</span>
             </div>
           ))}
         </div>

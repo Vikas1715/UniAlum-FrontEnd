@@ -22,8 +22,8 @@ const mentorshipRequests = [
 
 const Mentorship_Request = () => {
   return (
-    <div className="container py-5" style={{ maxWidth: "960px" }}>
-      <h1 className="fw-bold mb-4 text-dark">Mentorship Requests</h1>
+    <div className="container py-5 col-12 col-sm-10 col-md-8 col-lg-6 mx-auto">
+      <h2 className="text-center mb-4">Mentorship Request</h2>
       {mentorshipRequests.map((request, index) => (
         <div
           key={index}

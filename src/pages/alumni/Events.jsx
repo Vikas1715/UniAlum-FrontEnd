@@ -30,8 +30,8 @@ const events = [
 
 const Events = () => {
   return (
-    <div className="container py-5" style={{ maxWidth: "960px" }}>
-      <h1 className="fw-bold mb-4 text-dark">Upcoming Events</h1>
+    <div className="container py-5 col-12 col-md-10 mx-auto">
+      <h2 className="text-center mb-4">Upcoming Events</h2>
       {events.map((event, index) => (
         <div
           key={index}

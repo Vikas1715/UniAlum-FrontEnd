@@ -32,22 +32,26 @@ const eventsData = [
 const Events = () => {
   return (
     <div className="container py-4">
-      <h2 className="fw-bold mb-3">Upcoming Events</h2>
+      <h2 className="fw-bold mb-3 text-center text-md-start">
+        Upcoming Events
+      </h2>
 
       <div className="list-group">
         {eventsData.map((event, index) => (
           <div
             key={index}
-            className="list-group-item d-flex justify-content-between align-items-center mb-2"
+            className="list-group-item d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-2"
             style={{ minHeight: "72px" }}
           >
-            <div>
+            <div className="mb-2 mb-md-0">
               <p className="mb-1 fw-medium">{event.title}</p>
               <small className="text-muted">
                 {event.date} | {event.time}
               </small>
             </div>
-            <button className="btn btn-outline-secondary">Register</button>
+            <button className="btn btn-outline-secondary w-100 w-md-auto">
+              Register
+            </button>
           </div>
         ))}
       </div>

@@ -4,9 +4,9 @@ import "bootstrap/dist/css/bootstrap.min.css";
 
 const Professional_Details = () => {
   return (
-    <div className="container py-5" style={{ maxWidth: "512px" }}>
+    <div className="container py-5 col-12 col-sm-10 col-md-8 col-lg-6 mx-auto">
       <div className="mb-4">
-        <h1 className="fw-bold text-dark">Professional Details</h1>
+        <h2 className="text-center mb-4">Professional Details</h2>
         <p className="text-secondary">
           Update your professional information to connect with fellow alumni and
           explore opportunities.

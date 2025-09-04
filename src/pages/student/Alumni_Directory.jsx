@@ -7,7 +7,7 @@ const alumniData = [
     role: "Software Engineer at Tech Innovators Inc.",
     description: "Specializes in AI and Machine Learning",
     image:
-      "https://thelightcommittee.com/wp-content/uploads/clean-light-gray-professional-headshot-of-a-woman-business-suit-Burbank-CA.jpg",
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuA__EdJkFkjqePFmczQnADyWqypc67coOrqBmuJRyHyZhR0YwpFMu_a1NM0yVPOrV7IKgS0o7BiLdYXrCXRDxDpdu7IThMpzykGg_2zgVRDFaqphSehJgqRCosGMAN79skefTKFl6OjW2yeR07lUmr8tO0mkrsWa30OCfBZkQ1EGo6x0zluzjgcnc0AJDMDaGB1XBaKKHxAINqLSqdav7abCx8sjlJlfcfA8_62QRmQlj2AiBu4arQ6eYSP1znjYkIJN9jpAUNOSqqH",
   },
   {
     name: "Owen Turner",
@@ -35,6 +35,7 @@ const alumniData = [
 const Alumni_Directory = () => {
   return (
     <div className="container py-4">
+      {/* Header with search */}
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
         <div>
           <h2 className="fw-bold">Alumni Directory</h2>
@@ -42,7 +43,8 @@ const Alumni_Directory = () => {
             Connect with fellow alumni and expand your network.
           </p>
         </div>
-        <div className="d-flex gap-2 mt-3 mt-md-0">
+        <div className="d-flex gap-2 mt-3 mt-md-0 w-100 w-md-auto">
+          {/* ✅ search input takes full width on mobile */}
           <input
             type="text"
             className="form-control"
@@ -54,8 +56,11 @@ const Alumni_Directory = () => {
       {/* Filters */}
       <div className="d-flex flex-wrap gap-2 mb-4">
         {["Branch", "Year", "Skills", "Company"].map((filter) => (
-          <button key={filter} className="btn btn-outline-secondary">
-            {filter} <i className="bi bi-caret-down-fill"></i>
+          <button
+            key={filter}
+            className="btn btn-outline-secondary d-flex align-items-center"
+          >
+            {filter} <i className="bi bi-caret-down-fill ms-1"></i>
           </button>
         ))}
       </div>
@@ -63,21 +68,11 @@ const Alumni_Directory = () => {
       {/* Alumni Cards */}
       <div className="row g-4">
         {alumniData.map((alumni, index) => (
-          <div className="col-12" key={index}>
-            <div className="card flex-md-row">
-              <div className="flex-grow-1 p-3 d-flex flex-column justify-content-between">
-                <div>
-                  <h5 className="card-title">{alumni.name}</h5>
-                  <p className="card-text text-muted">
-                    {alumni.role} | {alumni.description}
-                  </p>
-                </div>
-                <button className="btn btn-secondary mt-2 align-self-start">
-                  View Profile
-                </button>
-              </div>
+          <div className="col-12 col-md-6" key={index}>
+            <div className="card h-100 d-flex flex-column flex-md-row">
+              {/* Image on top for mobile, side for desktop */}
               <div
-                className="card-img-right flex-fill"
+                className="card-img-top card-img-md-right flex-fill"
                 style={{
                   backgroundImage: `url(${alumni.image})`,
                   backgroundSize: "cover",
@@ -85,6 +80,20 @@ const Alumni_Directory = () => {
                   minHeight: "200px",
                 }}
               ></div>
+              <div className="flex-grow-1 p-3 d-flex flex-column justify-content-between">
+                <div>
+                  <h5 className="card-title">{alumni.name}</h5>
+                  <p className="card-text text-muted mb-2">
+                    {alumni.role}
+                  </p>
+                  <p className="card-text small text-secondary">
+                    {alumni.description}
+                  </p>
+                </div>
+                <button className="btn btn-secondary mt-2 align-self-start">
+                  View Profile
+                </button>
+              </div>
             </div>
           </div>
         ))}
@@ -92,7 +101,7 @@ const Alumni_Directory = () => {
 
       {/* Pagination */}
       <nav className="d-flex justify-content-center mt-4">
-        <ul className="pagination">
+        <ul className="pagination flex-wrap">
           <li className="page-item">
             <a className="page-link" href="#">
               &laquo;

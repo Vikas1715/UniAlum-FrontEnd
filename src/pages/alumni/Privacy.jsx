@@ -6,9 +6,9 @@ const Privacy = () => {
   const [isDeactivated, setIsDeactivated] = useState(false);
 
   return (
-    <div className="container py-5" style={{ maxWidth: "512px" }}>
+    <div className="container py-5 col-12 col-md-10 mx-auto">
       <div className="mb-4">
-        <h1 className="fw-bold text-dark">Privacy</h1>
+        <h2 className="text-center mb-4">Privacy Policy</h2>
       </div>
 
       {/* Account Deactivation */}

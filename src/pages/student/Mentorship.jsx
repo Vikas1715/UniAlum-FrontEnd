@@ -43,10 +43,10 @@ const Mentorship = () => {
     requests.map((req, index) => (
       <div
         key={index}
-        className="d-flex align-items-center justify-content-between bg-white p-3 mb-2"
+        className="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between bg-white p-3 mb-2 rounded shadow-sm"
         style={{ minHeight: "72px" }}
       >
-        <div className="d-flex align-items-center gap-3">
+        <div className="d-flex align-items-center gap-3 mb-2 mb-md-0">
           <img
             src={req.avatar}
             alt={req.name}
@@ -59,14 +59,14 @@ const Mentorship = () => {
                 ? `Mentorship with ${req.name}`
                 : `Request to ${req.name}`}
             </p>
-            <small className="text-muted">
+            <small className="text-muted d-block">
               {req.status === "Pending"
                 ? `Request sent on ${req.date}`
                 : `Request ${req.status.toLowerCase()} on ${req.date}`}
             </small>
           </div>
         </div>
-        <div>
+        <div className="text-md-end">
           <span
             className={`fw-normal ${
               req.status === "Accepted"
@@ -84,7 +84,7 @@ const Mentorship = () => {
 
   return (
     <div className="container py-4">
-      <div className="mb-4">
+      <div className="mb-4 text-center text-md-start">
         <h2 className="fw-bold">Mentorship Requests</h2>
         <p className="text-muted">
           Track the status of your mentorship requests to alumni.

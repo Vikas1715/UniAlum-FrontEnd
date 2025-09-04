@@ -1,13 +1,12 @@
-// src/pages/admin/Event_Management.jsx
 import React from "react";
 
 const Event_Management = () => {
   return (
     <div className="container-fluid py-4">
       {/* Page Title + Add Button */}
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="fw-bold text-dark">Event Management</h2>
-        <button className="btn btn-outline-primary rounded-pill px-4">
+      <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-2">
+        <h2 className="fw-bold text-dark mb-0">Event Management</h2>
+        <button className="btn btn-outline-primary rounded-pill px-4 w-100 w-md-auto">
           + Add Event
         </button>
       </div>
@@ -28,7 +27,7 @@ const Event_Management = () => {
 
       {/* Events Table */}
       <div className="table-responsive">
-        <table className="table table-hover align-middle border">
+        <table className="table table-hover align-middle border mb-0">
           <thead className="table-light">
             <tr>
               <th>Name</th>
@@ -42,19 +41,25 @@ const Event_Management = () => {
               <td>Hackathon 2025</td>
               <td>15 March 2025</td>
               <td>Technical</td>
-              <td className="fw-bold text-primary">Update | Delete</td>
+              <td className="fw-bold text-primary text-nowrap">
+                Update | Delete
+              </td>
             </tr>
             <tr>
               <td>Alumni Meet</td>
               <td>20 April 2025</td>
               <td>Networking</td>
-              <td className="fw-bold text-primary">Update | Delete</td>
+              <td className="fw-bold text-primary text-nowrap">
+                Update | Delete
+              </td>
             </tr>
             <tr>
               <td>Workshop on AI</td>
               <td>10 May 2025</td>
               <td>Workshop</td>
-              <td className="fw-bold text-primary">Update | Delete</td>
+              <td className="fw-bold text-primary text-nowrap">
+                Update | Delete
+              </td>
             </tr>
           </tbody>
         </table>
