@@ -34,7 +34,7 @@ const App = () => {
   return (
     <Routes>
       {/* Public Route */}
-      <Route path="/" element={<Login />} />
+      <Route path="/login" element={<Login />} />
 
 
       {/* Admin Routes */}
