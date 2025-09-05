@@ -1,113 +1,204 @@
-import React from "react";
-import { FaUser, FaRupeeSign, FaCalendarAlt, FaBullseye, FaEdit, FaTrash } from "react-icons/fa";
-import bgImage from "../../assets/Bg-Image.jpg"; // adjust path if needed
 
-export default function Donations() {
+
+// import React, { useEffect, useState } from "react";
+// import DonationForm from "./DonationForm";
+// import { fileToHash } from "../../utils/hash";
+
+// // Sample seeded alumni data (take from your existing alumni)
+// const alumniList = [
+//   { userId: "A001", name: "Rahul Sharma", branch: "CSE", graduationYear: 2019, email:"rahul@example.com", phone:"9876543210"},
+//   { userId: "A002", name: "Priya Singh", branch: "ECE", graduationYear: 2020, email:"priya@example.com", phone:"9876543211"},
+//   { userId: "A003", name: "Ankit Kumar", branch: "ME", graduationYear: 2018, email:"ankit@example.com", phone:"9876543212"},
+//   // add more as per your alumni
+// ];
+
+// // Sample previously paid donations (for demo)
+// const initialDonations = [
+//   { id: "d1", userId:"A001", name:"Rahul Sharma", branch:"CSE", graduationYear:2019, email:"rahul@example.com", phone:"9876543210", amount:5000, date:"2024-01-05", transactionIdHash:"abcd1234" },
+//   { id: "d2", userId:"A002", name:"Priya Singh", branch:"ECE", graduationYear:2020, email:"priya@example.com", phone:"9876543211", amount:3000, date:"2024-02-12", transactionIdHash:"efgh5678" },
+// ];
+
+// export default function Donations() {
+//   const [donations, setDonations] = useState(initialDonations);
+//   const [showForm, setShowForm] = useState(false);
+//   const [searchTerm, setSearchTerm] = useState("");
+
+//   const totalAmount = donations.reduce((sum, d) => sum + Number(d.amount || 0), 0);
+
+//   function handleAddDonation(newDonation) {
+//     setDonations(prev => [...prev, newDonation]);
+//   }
+
+//   const filteredDonations = donations.filter(d => {
+//     const term = searchTerm.toLowerCase();
+//     return (
+//       d.name.toLowerCase().includes(term) ||
+//       d.userId.toLowerCase().includes(term) ||
+//       d.branch.toLowerCase().includes(term) ||
+//       d.graduationYear.toString().includes(term) ||
+//       d.email.toLowerCase().includes(term) ||
+//       d.phone.includes(term)
+//     );
+//   }).sort((a,b)=>new Date(b.date)-new Date(a.date));
+
+//   return (
+//     <div className="container mt-4">
+//       <div className="d-flex justify-content-between align-items-center mb-3">
+//         <h3>Donations</h3>
+//         <button className="btn btn-primary" onClick={()=>setShowForm(true)}>Add Offline Donation</button>
+//       </div>
+
+//       <div className="mb-3">
+//         <input className="form-control" placeholder="Search by name, branch, year, email..." value={searchTerm} onChange={e=>setSearchTerm(e.target.value)} />
+//       </div>
+
+//       <div className="mb-3">
+//         <h5>Total Donations: ₹ {totalAmount}</h5>
+//       </div>
+
+//       <div className="table-responsive">
+//         <table className="table table-striped table-hover">
+//           <thead className="table-dark">
+//             <tr>
+//               <th>Name</th>
+//               <th>UserID</th>
+//               <th>Branch</th>
+//               <th>Graduation Year</th>
+//               <th>Email</th>
+//               <th>Phone</th>
+//               <th>Amount</th>
+//               <th>Date</th>
+//               <th>Transaction ID (hashed)</th>
+//             </tr>
+//           </thead>
+//           <tbody>
+//             {filteredDonations.map(d => (
+//               <tr key={d.id}>
+//                 <td>{d.name}</td>
+//                 <td>{d.userId}</td>
+//                 <td>{d.branch}</td>
+//                 <td>{d.graduationYear}</td>
+//                 <td>{d.email}</td>
+//                 <td>{d.phone}</td>
+//                 <td>₹ {d.amount}</td>
+//                 <td>{d.date}</td>
+//                 <td><code style={{wordBreak:'break-all'}}>{d.transactionIdHash}</code></td>
+//               </tr>
+//             ))}
+//           </tbody>
+//         </table>
+//       </div>
+
+//       {showForm && <DonationForm
+//         alumniList={alumniList}
+//         onClose={()=>setShowForm(false)}
+//         onSave={handleAddDonation}
+//       />}
+//     </div>
+//   );
+// }
+
+import React, { useEffect, useState } from "react";
+import DonationForm from "./DonationForm";
+import AlumniDetailsModal from "./AlumniDetailsModal";
+import { getAllAlumni } from "../../utils/storage";
+import { fileToHash } from "../../utils/hash";
+
+const initialDonations = [
+  { id: "d1", userId:"aaditya001", amount:5000, date:"2024-01-05", transactionIdHash:"abcd1234" },
+  { id: "d2", userId:"aditya011", amount:3000, date:"2024-02-12", transactionIdHash:"efgh5678" },
+];
+
+export default function Donations({ navigateToAlumni }) {
+  const [donations, setDonations] = useState(initialDonations);
+  const [showForm, setShowForm] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [viewAlumni, setViewAlumni] = useState(null);
+
+  const alumniList = getAllAlumni();
+
+  const donationsWithAlumni = donations.map(d => {
+    const alum = alumniList.find(a => a.userId === d.userId);
+    return { ...d, ...alum };
+  });
+
+  const totalAmount = donations.reduce((sum, d) => sum + Number(d.amount || 0), 0);
+
+  function handleAddDonation(newDonation) {
+    setDonations(prev => [...prev, newDonation]);
+  }
+
+  const filteredDonations = donationsWithAlumni.filter(d => {
+    const term = searchTerm.toLowerCase();
+    return (
+      d.name.toLowerCase().includes(term) ||
+      d.userId.toLowerCase().includes(term) ||
+      d.branch.toLowerCase().includes(term) ||
+      d.graduationYear.toString().includes(term) ||
+      (d.email && d.email.toLowerCase().includes(term)) ||
+      (d.phone && d.phone.includes(term))
+    );
+  }).sort((a,b)=>new Date(b.date)-new Date(a.date));
+
   return (
-    <div
-      style={{
-        position: "relative",
-        minHeight: "100vh",
-        width: "100%",
-        overflow: "hidden",
-      }}
-    >
-      {/* Fullscreen Background */}
-      <div
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100%",
-          backgroundImage: `url(${bgImage})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          filter: "blur(8px) brightness(0.7)", // blur + darken
-          zIndex: -1,
-        }}
-      ></div>
-
-      {/* Foreground Content */}
-      <div className="d-flex justify-content-center align-items-start pt-5">
-        <div
-          className="container rounded shadow-lg p-4"
-          style={{
-            background: "rgba(255, 255, 255, 0.7)",
-            backdropFilter: "blur(10px)",
-            WebkitBackdropFilter: "blur(10px)",
-            border: "1px solid rgba(255, 255, 255, 0.3)",
-          }}
-        >
-          {/* Page Heading */}
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-2">
-            <h2 className="fw-bold text-dark mb-0">💝 Donations</h2>
-            <button className="btn btn-primary d-flex align-items-center gap-2 rounded-pill px-4 shadow-sm">
-              + Add Donation
-            </button>
-          </div>
-
-          {/* Donations Table */}
-          <div
-            className="card border-0 shadow-sm rounded-3 overflow-hidden"
-            style={{
-              background: "rgba(255, 255, 255, 0.8)",
-              backdropFilter: "blur(6px)",
-              WebkitBackdropFilter: "blur(6px)",
-              border: "1px solid rgba(255, 255, 255, 0.2)",
-            }}
-          >
-            <div className="card-body table-responsive">
-              <table className="table table-hover align-middle mb-0">
-                <thead className="table-dark text-white">
-                  <tr>
-                    <th><FaUser className="me-2" /> Donor Name</th>
-                    <th><FaRupeeSign className="me-2" /> Amount</th>
-                    <th><FaCalendarAlt className="me-2" /> Date</th>
-                    <th><FaBullseye className="me-2" /> Purpose</th>
-                    <th className="text-center">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>John Doe</td>
-                    <td>₹10,000</td>
-                    <td>2025-09-01</td>
-                    <td>Scholarship Fund</td>
-                    <td className="text-center">
-                      <div className="d-flex justify-content-center gap-2 flex-wrap">
-                        <button className="btn btn-info btn-sm rounded-pill px-3 shadow-sm d-flex align-items-center gap-1">
-                          <FaEdit /> Edit
-                        </button>
-                        <button className="btn btn-danger btn-sm rounded-pill px-3 shadow-sm d-flex align-items-center gap-1">
-                          <FaTrash /> Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Jane Smith</td>
-                    <td>₹5,000</td>
-                    <td>2025-08-25</td>
-                    <td>Library Development</td>
-                    <td className="text-center">
-                      <div className="d-flex justify-content-center gap-2 flex-wrap">
-                        <button className="btn btn-info btn-sm rounded-pill px-3 shadow-sm d-flex align-items-center gap-1">
-                          <FaEdit /> Edit
-                        </button>
-                        <button className="btn btn-danger btn-sm rounded-pill px-3 shadow-sm d-flex align-items-center gap-1">
-                          <FaTrash /> Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                  {/* Add more rows here */}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+    <div className="container mt-4">
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        <h2 className="fw-bold">Donations</h2>
+        <button className="btn btn-primary" onClick={()=>setShowForm(true)}>Add Offline Donation</button>
       </div>
+
+      <div className="mb-3">
+        <input className="form-control" placeholder="Search by name, branch, year, email..." value={searchTerm} onChange={e=>setSearchTerm(e.target.value)} />
+      </div>
+
+      <div className="mb-3">
+        <h5>Total Donations: ₹ {totalAmount}</h5>
+      </div>
+
+      <div className="table-responsive">
+        <table className="table table-striped table-hover">
+          <thead className="table-dark">
+            <tr>
+              <th>Name</th>
+              <th>UserID</th>
+              <th>Branch</th>
+              <th>Year</th>
+              <th>Amount</th>
+              <th>Date</th>
+              <th>Transaction ID (hashed)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredDonations.map(d => (
+              <tr key={d.id}>
+                <td>{d.name}</td>
+                <td>{d.userId}</td>
+                <td>{d.branch}</td>
+                <td>{d.graduationYear}</td>
+                <td>₹ {d.amount}</td>
+                <td>{d.date}</td>
+                <td><code style={{wordBreak:'break-all'}}>{d.transactionIdHash}</code></td>
+                <td>
+                  <button className="btn btn-sm btn-outline-info" onClick={()=>setViewAlumni(d)}>View Details</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {showForm && <DonationForm
+        alumniList={alumniList}
+        onClose={()=>setShowForm(false)}
+        onSave={handleAddDonation}
+      />}
+
+      {viewAlumni && <AlumniDetailsModal
+        alumni={viewAlumni}
+        onClose={()=>setViewAlumni(null)}
+        navigateToAlumni={navigateToAlumni}
+      />}
     </div>
   );
 }

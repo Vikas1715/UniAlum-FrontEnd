@@ -40,7 +40,7 @@ const AdminLayout = () => {
                   to="/admin/Alumni_Management"
                   style={{ transition: "0.3s" }}
                 >
-                  Alumni Management
+                  Alumni
                 </Link>
               </li>
               <li className="nav-item">
@@ -61,15 +61,10 @@ const AdminLayout = () => {
                   Events
                 </Link>
               </li>
-              <li className="nav-item">
-                <Link
-                  className="nav-link text-white mx-2 px-2 py-1 rounded"
-                  to="/admin/File_Storage"
-                  style={{ transition: "0.3s" }}
-                >
-                  Files
-                </Link>
-              </li>
+              
+
+
+
               <li className="nav-item">
                 <Link
                   className="nav-link text-white mx-2 px-2 py-1 rounded"
@@ -79,6 +74,18 @@ const AdminLayout = () => {
                   Students
                 </Link>
               </li>
+
+
+              <li className="nav-item">
+                <Link
+                  className="nav-link text-white mx-2 px-2 py-1 rounded"
+                  to="/admin/File_Storage"
+                  style={{ transition: "0.3s" }}
+                >
+                  Dashboard
+                </Link>
+              </li>
+
 
               {/* Logout Button */}
               <li className="nav-item ms-3">
