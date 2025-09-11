@@ -1,8 +1,24 @@
-// src/pages/alumni/Privacy.jsx
 import React, { useState } from "react";
 
 const Privacy = () => {
   const [isDeactivated, setIsDeactivated] = useState(false);
+  const [isPendingLock, setIsPendingLock] = useState(false); // To disable toggle after save
+
+  const handleToggle = () => {
+    if (!isDeactivated) {
+      const confirm = window.confirm("Are you sure you want to deactivate your account?");
+      if (confirm) {
+        setIsDeactivated(true);
+      }
+    }
+  };
+
+  const handleSave = () => {
+    if (isDeactivated && !isPendingLock) {
+      alert("Request has been sent to the admin.");
+      setIsPendingLock(true); // Lock the toggle after save
+    }
+  };
 
   return (
     <div
@@ -83,13 +99,14 @@ const Privacy = () => {
                 <input
                   type="checkbox"
                   checked={isDeactivated}
-                  onChange={() => setIsDeactivated(!isDeactivated)}
+                  onChange={handleToggle}
+                  disabled={isPendingLock} // Disable after save
                   style={{ opacity: 0, width: 0, height: 0 }}
                 />
                 <span
                   style={{
                     position: "absolute",
-                    cursor: "pointer",
+                    cursor: isPendingLock ? "not-allowed" : "pointer",
                     top: 0,
                     left: 0,
                     right: 0,
@@ -112,7 +129,9 @@ const Privacy = () => {
                     backgroundColor: "#fff",
                     transition: ".4s",
                     borderRadius: "50%",
-                    transform: isDeactivated ? "translateX(24px)" : "translateX(0)",
+                    transform: isDeactivated
+                      ? "translateX(24px)"
+                      : "translateX(0)",
                   }}
                 ></span>
               </label>
@@ -124,6 +143,7 @@ const Privacy = () => {
         <div className="text-center mt-4">
           <button
             className="fw-bold"
+            onClick={handleSave}
             style={{
               padding: "0.65rem 2rem",
               fontSize: "1rem",
@@ -135,6 +155,7 @@ const Privacy = () => {
               boxShadow: "0 4px 15px rgba(0,0,0,0.1)",
               transition: "all 0.3s ease",
             }}
+            disabled={!isDeactivated || isPendingLock} // Only active if toggle is ON and not yet locked
           >
             Save Changes
           </button>
