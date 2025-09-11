@@ -1,0 +1,56 @@
+[
+  {
+    "id": "stu1",
+    "name": "Aaditya",
+    "email": "aadityakuamr518@gmail.com",
+    "phone": "+918130424124",
+    "branch": "AIML",
+    "admissionYear": 2023,
+    "resumeUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+  },
+  {
+    "id": "stu2",
+    "name": "Aditya Gupta",
+    "email": "aditya53623@gmail.com",
+    "phone": "+916386330389",
+    "branch": "AIML",
+    "admissionYear": 2022,
+    "resumeUrl": "https://www.africau.edu/images/default/sample.pdf"
+  },
+  {
+    "id": "stu3",
+    "name": "Harshita Singh",
+    "email": "hs8123956@gmail.com",
+    "phone": "+917307607022",
+    "branch": "CSE(AI)",
+    "admissionYear": 2023,
+    "resumeUrl": "https://www.adobe.com/support/products/enterprise/knowledgecenter/media/c4611_sample_explain.pdf"
+  },
+  {
+    "id": "stu4",
+    "name": "Namrata Agarwal",
+    "email": "namrataagarwal0109@gmail.com",
+    "phone": "+919140496721",
+    "branch": "AIML",
+    "admissionYear": 2022,
+    "resumeUrl": "https://unec.edu.az/application/uploads/2014/12/pdf-sample.pdf"
+  },
+  {
+    "id": "stu5",
+    "name": "Prathmesh Chauhan",
+    "email": "prathmesh321vns@gmail.com",
+    "phone": "+918081400291",
+    "branch": "CSE",
+    "admissionYear": 2023,
+    "resumeUrl": "https://www.orimi.com/pdf-test.pdf"
+  },
+  {
+    "id": "stu6",
+    "name": "Vikas Sharma",
+    "email": "vikassharma53489@gmail.com",
+    "phone": "+918423039341",
+    "branch": "AIML",
+    "admissionYear": 2022,
+    "resumeUrl": "https://gahp.net/wp-content/uploads/2017/09/sample.pdf"
+  }
+]
