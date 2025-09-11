@@ -10,7 +10,7 @@ import {
   Modal,
   Image,
 } from "react-bootstrap";
-import { getStudents } from "../../utils/studentStorage";
+import { getStudents } from "../../utils/studentStorage.js";
 
 // Utility: get initials from name
 const getInitials = (name) => {
