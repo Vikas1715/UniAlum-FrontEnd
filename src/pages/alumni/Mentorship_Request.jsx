@@ -4,444 +4,401 @@ import {
   Row,
   Col,
   Button,
+  Card,
   ListGroup,
   Form,
-  Card,
-  Modal,
+  InputGroup,
+  Badge,
   Image,
 } from "react-bootstrap";
-import { getStudents } from "../../utils/studentStorage.js";
 
-// Utility: get initials from name
-const getInitials = (name) => {
-  if (!name) return "";
-  return name
-    .split(" ")
-    .map((n) => n[0]?.toUpperCase())
-    .join("");
+// ---------- Local Storage Helpers ----------
+const loadMessages = () => {
+  const data = localStorage.getItem("mentorshipMessages");
+  return data ? JSON.parse(data) : {};
+};
+const saveMessages = (messages) => {
+  localStorage.setItem("mentorshipMessages", JSON.stringify(messages));
 };
 
-const MentorshipRequest = () => {
-  const [students, setStudents] = useState([]);
-  const [activeSection, setActiveSection] = useState("messages");
-  const [selectedStudent, setSelectedStudent] = useState(null);
-  const [messages, setMessages] = useState({});
-  const [newMessage, setNewMessage] = useState("");
-  const [showDetails, setShowDetails] = useState(false);
-  const [detailsStudent, setDetailsStudent] = useState(null);
+// ---------- Avatar Helper ----------
+const Avatar = ({ name, size = 40 }) => {
+  const initials = name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  return (
+    <div
+      style={{
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        backgroundColor: "#0d6efd",
+        color: "white",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontWeight: "bold",
+      }}
+    >
+      {initials}
+    </div>
+  );
+};
 
-  // Load students from storage
+// ---------- Main Component ----------
+const Mentorship_Request = () => {
+  const [activeTab, setActiveTab] = useState("invitations");
+  const [messages, setMessages] = useState(loadMessages());
+  const [selectedStudent, setSelectedStudent] = useState(null);
+  const [newMessage, setNewMessage] = useState("");
+  const [students, setStudents] = useState([]);
+  const [invitations, setInvitations] = useState([]);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Load students.json from public
   useEffect(() => {
-    const data = getStudents();
-    setStudents(data);
+    fetch("/students.json")
+      .then((res) => res.json())
+      .then((data) => {
+        setStudents(data);
+        setInvitations(data.slice(0, 5)); // first 5 invitations
+      })
+      .catch((err) => console.error("Error loading students.json", err));
   }, []);
+
+  // Save messages persistently
+  useEffect(() => {
+    saveMessages(messages);
+  }, [messages]);
 
   // Send text message
   const handleSendMessage = () => {
-    if (!selectedStudent || newMessage.trim() === "") return;
-
-    const newMsg = {
+    if (!newMessage.trim() || !selectedStudent) return;
+    const updated = { ...messages };
+    if (!updated[selectedStudent.id]) updated[selectedStudent.id] = [];
+    updated[selectedStudent.id].push({
       type: "text",
-      content: newMessage,
+      text: newMessage,
       sender: "alumni",
-      timestamp: new Date(),
-    };
-
-    setMessages((prev) => ({
-      ...prev,
-      [selectedStudent.id]: [...(prev[selectedStudent.id] || []), newMsg],
-    }));
-
+      time: new Date().toLocaleTimeString(),
+    });
+    setMessages(updated);
     setNewMessage("");
   };
 
-  // Send file (PDF/Image)
+  // Upload image/pdf
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
-    if (!file || !selectedStudent) return;
+    if (file && selectedStudent) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const updated = { ...messages };
+        if (!updated[selectedStudent.id]) updated[selectedStudent.id] = [];
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const fileData = {
-        type: file.type.includes("pdf") ? "pdf" : "image",
-        name: file.name,
-        content: event.target.result, // base64
-        sender: "alumni",
-        timestamp: new Date(),
+        if (file.type === "application/pdf") {
+          const blob = new Blob([reader.result], { type: "application/pdf" });
+          const fileURL = URL.createObjectURL(blob);
+
+          updated[selectedStudent.id].push({
+            type: "pdf",
+            fileName: file.name,
+            fileURL,
+            sender: "alumni",
+            time: new Date().toLocaleTimeString(),
+          });
+        } else {
+          updated[selectedStudent.id].push({
+            type: "image",
+            fileName: file.name,
+            fileData: reader.result,
+            sender: "alumni",
+            time: new Date().toLocaleTimeString(),
+          });
+        }
+        setMessages(updated);
       };
 
-      setMessages((prev) => ({
-        ...prev,
-        [selectedStudent.id]: [...(prev[selectedStudent.id] || []), fileData],
-      }));
-    };
-
-    reader.readAsDataURL(file);
-  };
-
-  // Preview PDF/Image in new window
-  const handlePreview = (file) => {
-    const newWindow = window.open();
-    if (file.type === "pdf") {
-      newWindow.document.write(
-        `<embed src="${file.content}" type="application/pdf" width="100%" height="100%">`
-      );
-    } else if (file.type === "image") {
-      newWindow.document.write(
-        `<img src="${file.content}" alt="${file.name}" style="max-width:100%;height:auto;">`
-      );
+      if (file.type === "application/pdf") {
+        reader.readAsArrayBuffer(file);
+      } else {
+        reader.readAsDataURL(file);
+      }
     }
   };
 
-  // Download PDF/Image
-  const handleDownload = (file) => {
-    const link = document.createElement("a");
-    link.href = file.content;
-    link.download = file.name;
-    link.click();
-  };
-
-  // Open student details modal
-  const handleViewDetails = (student) => {
-    setDetailsStudent(student);
-    setShowDetails(true);
-  };
-
-  // Accept invitation
+  // Accept invite
   const handleAccept = (student) => {
-    alert(`Accepted invitation from ${student.name}`);
-    setActiveSection("messages");
+    setInvitations((prev) => prev.filter((s) => s.id !== student.id));
+    setMessages((prev) => ({ ...prev, [student.id]: [] }));
     setSelectedStudent(student);
+    setActiveTab("messages");
   };
 
-  // Reject invitation
+  // Reject invite
   const handleReject = (student) => {
-    alert(`Rejected invitation from ${student.name}`);
+    setInvitations((prev) => prev.filter((s) => s.id !== student.id));
   };
+
+  // Delete a message
+  const handleDeleteMessage = (studentId, index) => {
+    const updated = { ...messages };
+    updated[studentId].splice(index, 1);
+    setMessages(updated);
+  };
+
+  // Filters for search
+  const filteredMessages = Object.keys(messages).filter((id) => {
+    const student = students.find((s) => s.id === id);
+    if (!student) return false;
+    const q = searchQuery.toLowerCase();
+    return (
+      student.name.toLowerCase().includes(q) ||
+      student.branch.toLowerCase().includes(q) ||
+      student.admissionYear.toString().includes(q)
+    );
+  });
+
+  const filteredInvitations = invitations.filter((student) => {
+    const q = searchQuery.toLowerCase();
+    return (
+      student.name.toLowerCase().includes(q) ||
+      student.branch.toLowerCase().includes(q) ||
+      student.admissionYear.toString().includes(q)
+    );
+  });
 
   return (
     <Container fluid className="p-4">
       {/* Toggle Buttons */}
-      <div className="d-flex mb-4">
+      <div className="d-flex justify-content-center mb-4">
         <Button
-          variant={activeSection === "messages" ? "primary" : "outline-primary"}
-          onClick={() => setActiveSection("messages")}
-          className="me-3"
+          variant={activeTab === "messages" ? "primary" : "outline-primary"}
+          className="me-5 px-4"
+          onClick={() => setActiveTab("messages")}
         >
           Messages
         </Button>
         <Button
-          variant={
-            activeSection === "invitations" ? "success" : "outline-success"
-          }
-          onClick={() => setActiveSection("invitations")}
+          variant={activeTab === "invitations" ? "success" : "outline-success"}
+          className="ms-5 px-4"
+          onClick={() => setActiveTab("invitations")}
         >
-          Invitations
+          Invitations <Badge bg="dark">{invitations.length}</Badge>
         </Button>
       </div>
 
-      <Row>
-        {/* Messages Section */}
-        {activeSection === "messages" && (
-          <>
-            <Col md={3}>
-              <ListGroup>
-                {students.map((student) => (
-                  <ListGroup.Item
-                    key={student.id}
-                    action
-                    active={selectedStudent?.id === student.id}
-                    onClick={() => setSelectedStudent(student)}
-                  >
-                    <div className="d-flex align-items-center">
-                      {student.profileImage ? (
-                        <Image
-                          src={student.profileImage}
-                          roundedCircle
-                          width={40}
-                          height={40}
-                          className="me-2"
-                        />
-                      ) : (
-                        <div
-                          style={{
-                            width: 40,
-                            height: 40,
-                            borderRadius: "50%",
-                            backgroundColor: "#ccc",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            marginRight: 8,
-                          }}
-                        >
-                          {getInitials(student.name)}
-                        </div>
-                      )}
-                      {student.name}
-                    </div>
-                  </ListGroup.Item>
-                ))}
-              </ListGroup>
-            </Col>
-
-            <Col md={9}>
-              {selectedStudent ? (
-                <Card>
-                  <Card.Header>
-                    Chat with {selectedStudent.name}
-                  </Card.Header>
-                  <Card.Body
-                    style={{ height: "400px", overflowY: "auto" }}
-                  >
-                    {(messages[selectedStudent.id] || []).map(
-                      (msg, index) => (
-                        <div
-                          key={index}
-                          className={`mb-3 d-flex ${
-                            msg.sender === "alumni"
-                              ? "justify-content-end"
-                              : "justify-content-start"
-                          }`}
-                        >
-                          <div>
-                            {msg.type === "text" ? (
-                              <div
-                                style={{
-                                  padding: "10px",
-                                  borderRadius: "12px",
-                                  backgroundColor:
-                                    msg.sender === "alumni"
-                                      ? "#007bff"
-                                      : "#e9ecef",
-                                  color:
-                                    msg.sender === "alumni"
-                                      ? "white"
-                                      : "black",
-                                  maxWidth: "250px",
-                                }}
-                              >
-                                {msg.content}
-                              </div>
-                            ) : msg.type === "pdf" ? (
-                              <div
-                                style={{
-                                  padding: "10px",
-                                  borderRadius: "12px",
-                                  backgroundColor: "#f8f9fa",
-                                  maxWidth: "250px",
-                                }}
-                              >
-                                <strong>{msg.name}</strong>
-                                <div className="mt-2 d-flex">
-                                  <Button
-                                    size="sm"
-                                    variant="outline-primary"
-                                    className="me-2"
-                                    onClick={() => handlePreview(msg)}
-                                  >
-                                    Preview
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="outline-success"
-                                    onClick={() => handleDownload(msg)}
-                                  >
-                                    Download
-                                  </Button>
-                                </div>
-                              </div>
-                            ) : msg.type === "image" ? (
-                              <div>
-                                <img
-                                  src={msg.content}
-                                  alt={msg.name}
-                                  style={{
-                                    maxWidth: "200px",
-                                    borderRadius: "12px",
-                                  }}
-                                />
-                                <div className="mt-2 d-flex">
-                                  <Button
-                                    size="sm"
-                                    variant="outline-primary"
-                                    className="me-2"
-                                    onClick={() => handlePreview(msg)}
-                                  >
-                                    Preview
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="outline-success"
-                                    onClick={() => handleDownload(msg)}
-                                  >
-                                    Download
-                                  </Button>
-                                </div>
-                              </div>
-                            ) : null}
-                          </div>
-                        </div>
-                      )
-                    )}
-                  </Card.Body>
-                  <Card.Footer>
-                    <Form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        handleSendMessage();
-                      }}
-                    >
-                      <Row>
-                        <Col md={9}>
-                          <Form.Control
-                            type="text"
-                            placeholder="Type a message"
-                            value={newMessage}
-                            onChange={(e) => setNewMessage(e.target.value)}
-                          />
-                        </Col>
-                        <Col md={2}>
-                          <Form.Control
-                            type="file"
-                            accept=".pdf,image/*"
-                            onChange={handleFileUpload}
-                          />
-                        </Col>
-                        <Col md={1}>
-                          <Button type="submit">Send</Button>
-                        </Col>
-                      </Row>
-                    </Form>
-                  </Card.Footer>
-                </Card>
-              ) : (
-                <p>Select a student to start chatting.</p>
-              )}
-            </Col>
-          </>
-        )}
-
-        {/* Invitations Section */}
-        {activeSection === "invitations" && (
-          <Col md={12}>
-            <Row>
-              {students.map((student) => (
-                <Col md={4} key={student.id} className="mb-4">
-                  <Card>
-                    <Card.Body className="text-center">
-                      {student.profileImage ? (
-                        <Image
-                          src={student.profileImage}
-                          roundedCircle
-                          width={60}
-                          height={60}
-                          className="mb-2"
-                        />
-                      ) : (
-                        <div
-                          style={{
-                            width: 60,
-                            height: 60,
-                            borderRadius: "50%",
-                            backgroundColor: "#ccc",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            margin: "auto",
-                            marginBottom: "10px",
-                            fontSize: "18px",
-                          }}
-                        >
-                          {getInitials(student.name)}
-                        </div>
-                      )}
-                      <h5>{student.name}</h5>
-                      <p>{student.college}</p>
-                      <div className="d-flex justify-content-center">
-                        <Button
-                          size="sm"
-                          variant="success"
-                          className="me-2"
-                          onClick={() => handleAccept(student)}
-                        >
-                          Accept
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="danger"
-                          className="me-2"
-                          onClick={() => handleReject(student)}
-                        >
-                          Reject
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="info"
-                          onClick={() => handleViewDetails(student)}
-                        >
-                          View Details
-                        </Button>
-                      </div>
-                    </Card.Body>
-                  </Card>
-                </Col>
-              ))}
-            </Row>
-          </Col>
-        )}
+      {/* Search Box */}
+      <Row className="mb-3">
+        <Col md={6} className="mx-auto">
+          <Form.Control
+            type="text"
+            placeholder="Search by name, branch, or year..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </Col>
       </Row>
 
-      {/* Modal for Student Details */}
-      <Modal show={showDetails} onHide={() => setShowDetails(false)}>
-        <Modal.Header closeButton>
-          <Modal.Title>Student Details</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          {detailsStudent && (
-            <div className="text-center">
-              {detailsStudent.profileImage ? (
-                <Image
-                  src={detailsStudent.profileImage}
-                  roundedCircle
-                  width={80}
-                  height={80}
-                  className="mb-3"
-                />
-              ) : (
-                <div
-                  style={{
-                    width: 80,
-                    height: 80,
-                    borderRadius: "50%",
-                    backgroundColor: "#ccc",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    margin: "auto",
-                    marginBottom: "10px",
-                    fontSize: "22px",
-                  }}
-                >
-                  {getInitials(detailsStudent.name)}
-                </div>
+      {/* Messages Section */}
+      {activeTab === "messages" && (
+        <Row>
+          <Col md={3}>
+            <Card>
+              <Card.Header>Students</Card.Header>
+              <ListGroup variant="flush">
+                {filteredMessages.length === 0 && (
+                  <ListGroup.Item>No active chats</ListGroup.Item>
+                )}
+                {filteredMessages.map((id) => {
+                  const student = students.find((s) => s.id === id);
+                  if (!student) return null;
+                  return (
+                    <ListGroup.Item
+                      key={id}
+                      action
+                      active={selectedStudent?.id === student.id}
+                      onClick={() => setSelectedStudent(student)}
+                      className="d-flex align-items-center gap-2"
+                    >
+                      <Avatar name={student.name} size={32} />
+                      {student.name}
+                    </ListGroup.Item>
+                  );
+                })}
+              </ListGroup>
+            </Card>
+          </Col>
+          <Col md={9}>
+            <Card className="h-100">
+              <Card.Header>
+                {selectedStudent
+                  ? `Chat with ${selectedStudent.name}`
+                  : "Select a student"}
+              </Card.Header>
+              <Card.Body
+                style={{
+                  height: "400px",
+                  overflowY: "auto",
+                  background: "#f8f9fa",
+                }}
+              >
+                {selectedStudent &&
+                  messages[selectedStudent.id] &&
+                  messages[selectedStudent.id].map((msg, idx) => (
+                    <div
+                      key={idx}
+                      className={`d-flex mb-2 ${
+                        msg.sender === "alumni"
+                          ? "justify-content-end"
+                          : "justify-content-start"
+                      }`}
+                    >
+                      <div
+                        className={`p-2 rounded ${
+                          msg.sender === "alumni"
+                            ? "bg-primary text-white"
+                            : "bg-light"
+                        }`}
+                        style={{ maxWidth: "70%" }}
+                      >
+                        {msg.type === "text" && <div>{msg.text}</div>}
+                        {msg.type === "image" && (
+                          <Image
+                            src={msg.fileData}
+                            alt={msg.fileName}
+                            thumbnail
+                            style={{
+                              maxWidth: "200px",
+                              maxHeight: "200px",
+                              objectFit: "cover",
+                            }}
+                          />
+                        )}
+                        {msg.type === "pdf" && (
+                          <div>
+                            <div className="fw-bold mb-1">{msg.fileName}</div>
+                            <div className="d-flex gap-1">
+                              <Button
+                                size="sm"
+                                variant="light"
+                                className="py-0 px-2"
+                                onClick={() =>
+                                  window.open(msg.fileURL, "_blank")
+                                }
+                              >
+                                Preview
+                              </Button>
+                              <a
+                                href={msg.fileURL}
+                                download={msg.fileName}
+                                className="btn btn-sm btn-secondary py-0 px-2"
+                              >
+                                Download
+                              </a>
+                            </div>
+                          </div>
+                        )}
+                        <div className="d-flex justify-content-between align-items-center mt-1">
+                          <small className="text-muted">{msg.time}</small>
+                          <Button
+                            size="sm"
+                            variant="danger"
+                            className="py-0 px-2"
+                            onClick={() =>
+                              handleDeleteMessage(selectedStudent.id, idx)
+                            }
+                          >
+                            Delete
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+              </Card.Body>
+              {selectedStudent && (
+                <Card.Footer>
+                  <InputGroup>
+                    <Form.Control
+                      type="text"
+                      placeholder="Type a message..."
+                      value={newMessage}
+                      onChange={(e) => setNewMessage(e.target.value)}
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && handleSendMessage()
+                      }
+                    />
+                    <Form.Control
+                      type="file"
+                      onChange={handleFileUpload}
+                      style={{ maxWidth: "200px" }}
+                    />
+                    <Button onClick={handleSendMessage}>Send</Button>
+                  </InputGroup>
+                </Card.Footer>
               )}
-              <h5>{detailsStudent.name}</h5>
-              <p>
-                <strong>College:</strong> {detailsStudent.college}
-              </p>
-              <p>
-                <strong>Branch:</strong> {detailsStudent.branch}
-              </p>
-              <p>
-                <strong>Year:</strong> {detailsStudent.year}
-              </p>
-            </div>
+            </Card>
+          </Col>
+        </Row>
+      )}
+
+      {/* Invitations Section */}
+      {activeTab === "invitations" && (
+        <Row>
+          {filteredInvitations.length === 0 && (
+            <p className="text-center mt-3">No pending invitations</p>
           )}
-        </Modal.Body>
-      </Modal>
+          {filteredInvitations.map((student) => (
+            <Col md={4} className="mb-4" key={student.id}>
+              <Card className="shadow-sm h-100">
+                <Card.Body>
+                  <div className="d-flex align-items-center mb-3">
+                    <Avatar name={student.name} size={50} />
+                    <div className="ms-3">
+                      <h5 className="mb-1">{student.name}</h5>
+                      <div className="text-muted small">
+                        {student.branch} | {student.admissionYear}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="d-flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="success"
+                      onClick={() => handleAccept(student)}
+                    >
+                      Accept
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="danger"
+                      onClick={() => handleReject(student)}
+                    >
+                      Reject
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="info"
+                      onClick={() =>
+                        window.open(
+                          "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+                          "_blank"
+                        )
+                      }
+                    >
+                      View Resume
+                    </Button>
+                  </div>
+                </Card.Body>
+              </Card>
+            </Col>
+          ))}
+        </Row>
+      )}
     </Container>
   );
 };
 
-export default MentorshipRequest;
+export default Mentorship_Request;
