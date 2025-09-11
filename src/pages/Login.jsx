@@ -27,7 +27,7 @@ const Login = () => {
       } else if (data.role === "student") {
         navigate("/student/My_Profile");
       } else if (data.role === "alumni") {
-        navigate("/alumni/Professional_Details");
+        navigate("/alumni/Events");
       }
     } catch (err) {
       console.error(err);
